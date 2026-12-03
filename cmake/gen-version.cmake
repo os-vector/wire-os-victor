@@ -42,7 +42,7 @@ endif()
 # if ANKI_BUILD_TAG is defined, append it to the version number with `_` prefex
 set(ANKI_BUILD_TAG "")
 if (DEFINED ENV{ANKI_BUILD_TAG})
-    set(ANKI_BUILD_VERSION "_$ENV{ANKI_BUILD_TAG}")
+    set(ANKI_BUILD_TAG "_$ENV{ANKI_BUILD_TAG}")
 endif()
 
 configure_file(${CMAKE_SOURCE_DIR}/templates/cmake/version.in
