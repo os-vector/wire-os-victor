@@ -29,7 +29,7 @@ string(STRIP ${BASE_VERSION} BASE_VERSION)
 
 # ANKI_BUILD_VERSION  contains the build counter
 set(ANKI_BUILD_VERSION 0)
-if (DEFINED ENV{ANKI_BUILD_VERSION})
+if (NOT "$ENV{ANKI_BUILD_VERSION}" STREQUAL "")
     set(ANKI_BUILD_VERSION $ENV{ANKI_BUILD_VERSION})
 endif()
 
@@ -39,9 +39,9 @@ if (${CMAKE_BUILD_TYPE} STREQUAL "Release")
     set(ANKI_BUILD_TYPE "")
 endif()
 
-# if ANKI_BUILD_TAG is defined, append it to the version number with `_` prefex
+# if ANKI_BUILD_TAG is set and non-empty, append it to the version number with `_` prefix
 set(ANKI_BUILD_TAG "")
-if (DEFINED ENV{ANKI_BUILD_TAG})
+if (NOT "$ENV{ANKI_BUILD_TAG}" STREQUAL "")
     set(ANKI_BUILD_TAG "_$ENV{ANKI_BUILD_TAG}")
 endif()
 
