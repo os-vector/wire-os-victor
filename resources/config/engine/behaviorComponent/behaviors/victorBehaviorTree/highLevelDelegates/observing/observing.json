@@ -41,6 +41,12 @@
           "cooldown_random_factor": 0.5
         },
         {
+          // plays snake on his face after a while in Observing. Anything above can interrupt the game.
+          // The cooldown only starts if the game isn't interrupted by one of those
+          "behavior": "BoredSnake",
+          "cooldown_s": 600.0
+        },
+        {
           "behavior": "ReactToMotion",
           "cooldown_s": 0.0
         },
@@ -49,6 +55,20 @@
           // this? Just always do it?
           "behavior": "ObservingOffChargerHeadOnly",
           "cooldown_s": 0.0
+        }
+      ],
+
+      "anonymousBehaviors": [
+        {
+          "behaviorName": "BoredSnake",
+          "behaviorClass": "DispatcherPassThrough",
+          "delegateID": "SnakeGame",
+
+          // time since ObservingInternal started, or since the last game stopped
+          "wantsToBeActivatedCondition": {
+            "conditionType": "TimerInRange",
+            "begin_s": 60.0
+          }
         }
       ]
     }
