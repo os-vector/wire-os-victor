@@ -15,9 +15,6 @@ import (
 // DefaultTokenPath specifies default directory for persistent JWT storage
 const DefaultTokenPath = "/tmp/victoken"
 
-// UseClientCert can be set to true to force the use of client certs
-var UseClientCert = false
-
 func getTLSCert(cloudDir string) (credentials.TransportCredentials, error) {
 	if !UseClientCert {
 		return credentials.NewClientTLSFromCert(rootcerts.ServerCertPool(), ""), nil

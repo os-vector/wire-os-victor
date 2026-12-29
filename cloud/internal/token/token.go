@@ -19,6 +19,7 @@ type Server struct {
 	queue            tokenQueue
 	identityProvider identity.Provider
 	backoffHandler   *backoffHandler
+	onPrimaryAuth    func()
 }
 
 type RequestHandler interface {
@@ -53,6 +54,8 @@ func (s *Server) Run(ctx context.Context, optionValues ...Option) {
 	for _, o := range optionValues {
 		o(&opts)
 	}
+
+	s.onPrimaryAuth = opts.onPrimaryAuth
 
 	if !s.initialized {
 		if err := s.identityProvider.Init(); err != nil {
@@ -122,6 +125,9 @@ func (s *Server) handleRequest(m *cloud.TokenRequest) (*cloud.TokenResponse, err
 	defer close(req.ch)
 	s.queue.queue <- req
 	resp := <-req.ch
+	if resp.err == nil && m.Tag() == cloud.TokenRequestTag_Auth && s.onPrimaryAuth != nil {
+		go s.onPrimaryAuth()
+	}
 	return resp.resp, resp.err
 }
 

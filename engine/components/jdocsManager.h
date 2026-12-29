@@ -87,6 +87,7 @@ public:
 
   // For testing and development:
   void DebugFakeUserLogOut();
+  bool AssociatePrimaryUser(const std::string& sessionToken);
   void DeleteJdocInCloud(const external_interface::JdocType jdocTypeKey);
 
   using OverwriteNotificationCallback = std::function<void(void)>;
@@ -116,6 +117,7 @@ private:
   bool SendUdpMessage(const JDocs::DocRequest& msg);
   void UpdatePeriodicCloudSaves();
   void UpdateJdocsServerResponses();
+  void UpdateTokenServerResponses();
   void HandleWriteResponse(const JDocs::WriteRequest& writeRequest, const JDocs::WriteResponse& writeResponse);
   void HandleReadResponse(const JDocs::ReadRequest& readRequest, const JDocs::ReadResponse& readResponse);
   void HandleDeleteResponse(const JDocs::DeleteRequest& deleteRequest, const Void& voidResponse);
@@ -133,6 +135,7 @@ private:
   std::string               _savePath;
   bool                      _cloudJdocResetRequested = false;
   LocalUdpClient            _udpClient;
+  LocalUdpClient            _tokenClient;
   std::string               _userID = "";
   std::string               _thingID = "";
   bool                      _gotLatestCloudJdocsAtStartup = false;

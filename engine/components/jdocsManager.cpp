@@ -26,6 +26,7 @@
 #include "util/console/consoleInterface.h"
 #include "util/logging/DAS.h"
 #include "util/logging/logging.h"
+#include "clad/cloud/token.h"
 #include "clad/robotInterface/messageEngineToRobot.h"
 #include "clad/externalInterface/messageGameToEngine.h"
 
@@ -102,6 +103,14 @@ namespace
     s_JdocsManager->CheckForUserLoggedIn();
   }
   CONSOLE_FUNC(DebugCheckForUser, kConsoleGroup);
+
+  void DebugAssociatePrimaryUser(ConsoleFunctionContextRef context) {
+    const std::string sessionToken = ConsoleArg_GetOptional_String(context, "sessionToken", "");
+    const bool sent = s_JdocsManager->AssociatePrimaryUser(sessionToken);
+    context->channel->WriteLog("%s", sent ? "Sent request to vic-cloud, check the engine log for the result"
+                                          : "Failed to send request to vic-cloud");
+  }
+  CONSOLE_FUNC(DebugAssociatePrimaryUser, kConsoleGroup, optional const char* sessionToken);
 
 #endif  // REMOTE_CONSOLE_ENABLED
 }
@@ -332,6 +341,25 @@ void JdocsManager::DebugFakeUserLogOut()
 }
 
 
+bool JdocsManager::AssociatePrimaryUser(const std::string& sessionToken) {
+  if (!_tokenClient.IsConnected() && !_tokenClient.Connect(TOKEN_ENGINE_CLIENT_PATH, TOKEN_SERVER_PATH)) {
+    LOG_ERROR("JdocsManager.AssociatePrimaryUser.ConnectFailed", "Could not connect to %s", TOKEN_SERVER_PATH);
+    return false;
+  }
+
+  const auto request = TokenRequest::Createauth(AuthRequest{sessionToken, "", ""});
+  std::vector<uint8_t> buf(request.Size());
+  request.Pack(buf.data(), buf.size());
+  if (_tokenClient.Send((const char*)buf.data(), buf.size()) <= 0) {
+    LOG_ERROR("JdocsManager.AssociatePrimaryUser.SendFailed", "Failed to send auth request to vic-cloud");
+    return false;
+  }
+
+  LOG_INFO("JdocsManager.AssociatePrimaryUser.Sent", "Sent auth request to vic-cloud");
+  return true;
+}
+
+
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void JdocsManager::CheckForUserLoggedIn()
 {
@@ -470,6 +498,34 @@ void JdocsManager::UpdateDependent(const RobotCompMap& dependentComps)
 
     UpdateJdocsServerResponses();
   }
+
+  if (_tokenClient.IsConnected()) {
+    UpdateTokenServerResponses();
+  }
+}
+
+
+void JdocsManager::UpdateTokenServerResponses() {
+  uint8_t receiveArray[8 * 1024];
+  const ssize_t bytesReceived = _tokenClient.Recv((char*)receiveArray, sizeof(receiveArray));
+  if (bytesReceived <= 0) {
+    return;
+  }
+
+  const TokenResponse response{receiveArray, (size_t)bytesReceived};
+  if (response.GetTag() != TokenResponseTag::auth) {
+    return;
+  }
+
+  const auto error = response.Get_auth().error;
+  if (error != TokenError::NoError) {
+    LOG_ERROR("JdocsManager.UpdateTokenServerResponses.AuthFailed",
+              "AssociatePrimaryUser failed: %s", EnumToString(error));
+    return;
+  }
+
+  LOG_INFO("JdocsManager.UpdateTokenServerResponses.AuthSucceeded", "AssociatePrimaryUser succeeded");
+  CheckForUserLoggedIn();
 }
 
 

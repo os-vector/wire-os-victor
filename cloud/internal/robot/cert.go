@@ -21,9 +21,7 @@ type DeviceCertRecord struct {
 	CertSignature          string `json:"CertSignature"`
 }
 
-// Filenames and default directory for certificate/keys data
-var DefaultCloudDir = "/factory/cloud"
-
+// Filenames for certificate/keys data
 const (
 	CertFilename = "AnkiRobotDeviceCert.pem"
 	KeysFilename = "AnkiRobotDeviceKeys.pem"

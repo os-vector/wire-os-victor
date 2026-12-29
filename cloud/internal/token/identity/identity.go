@@ -16,6 +16,9 @@ import (
 
 const jwtFile = "token.jwt"
 
+// UseClientCert can be set to true to force the use of client certs (vicos builds always use them)
+var UseClientCert = false
+
 // Token provides the methods that clients will care about for authenticating and
 // using tokens
 type Token interface {

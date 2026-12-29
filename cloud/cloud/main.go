@@ -23,6 +23,7 @@ import (
 	"github.com/digital-dream-labs/vector-cloud/internal/log"
 	"github.com/digital-dream-labs/vector-cloud/internal/robot"
 	"github.com/digital-dream-labs/vector-cloud/internal/token"
+	"github.com/digital-dream-labs/vector-cloud/internal/token/identity"
 	"github.com/digital-dream-labs/vector-cloud/internal/voice"
 
 	"github.com/gwatts/rootcerts"
@@ -97,6 +98,7 @@ func main() {
 		ok := pool.AppendCertsFromPEM(certBytes)
 		if ok {
 			log.Println("Successfully loaded custom cert! Writing to /data")
+			identity.UseClientCert = true
 			os.WriteFile(fsroot.RobotPath("/data/data/wirepod-cert.crt"), certBytes, 0644)
 		} else {
 			log.Println("Failed to load /anki/etc/"+podCert, ", trying /data/data/wirepod-cert.crt")
@@ -106,6 +108,7 @@ func main() {
 				ok := pool.AppendCertsFromPEM(certBytes)
 				if ok {
 					log.Println("Successfully loaded custom cert!")
+					identity.UseClientCert = true
 				} else {
 					log.Println("Custom cert loader failed")
 				}
@@ -119,6 +122,7 @@ func main() {
 			ok := pool.AppendCertsFromPEM(certBytes)
 			if ok {
 				log.Println("Successfully loaded custom cert!")
+				identity.UseClientCert = true
 			} else {
 				log.Println("Custom cert loader failed")
 			}
@@ -216,6 +220,11 @@ func main() {
 	options = append(options, cloudproc.WithVoice(process))
 	options = append(options, cloudproc.WithVoiceOptions(voiceOpts...))
 	tokenOpts := []token.Option{token.WithServer()}
+	if !hasSwitchboard && identity.UseClientCert {
+		tokenOpts = append(tokenOpts, token.WithPrimaryAuthCallback(func() {
+			tokenManager.ForceUpdate(nil)
+		}))
+	}
 	options = append(options, cloudproc.WithTokenOptions(tokenOpts...))
 	options = append(options, cloudproc.WithJdocs(jdocs.WithServer()))
 

@@ -3,6 +3,7 @@ package token
 type options struct {
 	server           bool
 	socketNameSuffix string
+	onPrimaryAuth    func()
 }
 
 // Option defines an option that can be set on the token server
@@ -13,6 +14,12 @@ type Option func(o *options)
 func WithServer() Option {
 	return func(o *options) {
 		o.server = true
+	}
+}
+
+func WithPrimaryAuthCallback(callback func()) Option {
+	return func(o *options) {
+		o.onPrimaryAuth = callback
 	}
 }
 

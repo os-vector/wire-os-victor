@@ -134,6 +134,10 @@ if [[ ! -d /tmp/anki/gateway ]]; then
 	mkdir -p /tmp/anki/gateway
 	openssl req -config tools/sdk/scripts/mac_cert.conf -subj "/C=US/ST=California/L=SF/O=Anki/CN=Vector-Local" -new -x509 -days 1000 -newkey rsa:2048 -nodes -keyout /tmp/anki/gateway/trust.key -out /tmp/anki/gateway/trust.cert
 fi
+if [[ ! -f /tmp/anki/cloud/AnkiRobotDeviceCert.pem ]]; then
+	mkdir -p /tmp/anki/cloud
+	openssl req -subj "/CN=vic:00000000" -new -x509 -days 1000 -newkey rsa:2048 -nodes -keyout /tmp/anki/cloud/AnkiRobotDeviceKeys.pem -out /tmp/anki/cloud/AnkiRobotDeviceCert.pem
+fi
 #cd "${TOPLEVEL}/simulator/mprocs"
 
 MPROCSTOUSE="simulator/mprocs/mprocs.yaml"

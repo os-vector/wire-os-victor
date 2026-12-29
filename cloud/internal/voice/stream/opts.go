@@ -5,12 +5,22 @@ import (
 
 	"github.com/digital-dream-labs/vector-cloud/internal/clad/cloud"
 
+	"github.com/digital-dream-labs/vector-cloud/internal/log"
+	"github.com/digital-dream-labs/vector-cloud/internal/robot"
 	"github.com/digital-dream-labs/vector-cloud/internal/token"
 
 	"github.com/digital-dream-labs/api-clients/chipper"
 )
 
 var platformOpts []chipper.ConnOpt
+
+func init() {
+	if esn, err := robot.ReadESN(); err != nil {
+		log.Println("Couldn't read robot ESN:", err)
+	} else {
+		platformOpts = append(platformOpts, chipper.WithDeviceID(esn))
+	}
+}
 
 type ConnectFunc func(context.Context) (Conn, *CloudError)
 
