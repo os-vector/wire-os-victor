@@ -62,7 +62,7 @@ AlexaCustomAlertsAudioFactory::AlexaCustomAlertsAudioFactory(
 // override all short sounds with the defaults to avoid WAV files which we can't currently play
 //
 // TODO:(bn) see VIC-12393 to re-sample those, or implement WAV support, or something else (directly trigger
-// from WWISE). Basically, anything but this.
+// from the sound engine). Basically, anything but this.
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 std::function<std::unique_ptr<std::istream>()> AlexaCustomAlertsAudioFactory::alarmShort() const
 {

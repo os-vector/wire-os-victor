@@ -16,8 +16,6 @@ namespace AudioEngine {
 // Audio Scene Keys
 const char* kSceneNameKey = "SceneName";
 const char* kEventsKey = "Events";
-const char* kBanksKey = "Banks";
-const char* kZipFilesKey = "ZipFiles";
 // Audio Event Keys
 const char* kEventNameKey = "EventName";
 const char* kSwitchStatesKey = "SwitchStates";
@@ -35,13 +33,9 @@ using namespace Json;
 
 //----------------------------------------------------------------------------------------------------------------------
 AudioScene::AudioScene( const std::string& sceneName,
-                        const AudioEventList& events,
-                        const AudioBankList& banks,
-                        const AudioZipFileList& zipFiles )
+                        const AudioEventList& events )
 : SceneName( sceneName )
 , Events( events )
-, Banks( banks )
-, ZipFiles( zipFiles )
 {}
   
 AudioScene::AudioScene( const Json::Value& sceneJson )
@@ -60,28 +54,6 @@ AudioScene::AudioScene( const Json::Value& sceneJson )
     Events.reserve( listSize );
     for ( int idx = 0; idx < listSize; ++idx ) {
       Events.push_back( AudioSceneEvent( eventsVal[idx] ) );
-    }
-  }
-  
-  const Value& banksVal = sceneJson[kBanksKey];
-  if ( !banksVal.isNull() ) {
-    ASSERT_NAMED(banksVal.isArray(), "AudioScene Banks JSON is not Array");
-    
-    const size_t bankSize = banksVal.size();
-    Banks.reserve( bankSize );
-    for ( int idx = 0; idx < bankSize; ++idx ) {
-      Banks.push_back( banksVal[idx].asString() );
-    }
-  }
-  
-  const Value& zipFilesVal = sceneJson[kZipFilesKey];
-  if ( !zipFilesVal.isNull() ) {
-    ASSERT_NAMED(zipFilesVal.isArray(), "AudioScene Zip Files JSON is not Array");
-    
-    const size_t zipFilesSize = zipFilesVal.size();
-    ZipFiles.reserve( zipFilesSize );
-    for ( int idx = 0; idx < zipFilesSize; ++idx ) {
-      ZipFiles.push_back( zipFilesVal[idx].asString() );
     }
   }
 }

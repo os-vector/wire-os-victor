@@ -59,38 +59,29 @@ add_asset_target(cozmo_resources_assets)
 #
 # cozmo_resources_sound
 #
-# Override sound target for locally generated sound banks!!!!
-set(sound_target cozmo_resources_sound)
-set(asset_subdirectory "victor-audio-assets")
-option(USE_LOCAL_AUDIO_ASSETS "Use local audio assets" OFF)
-if(USE_LOCAL_AUDIO_ASSETS)
-    message("----------------------------------------------------------------------")
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/externals/local-audio-assets")
-        set(sound_target cozmo_resources_local_sound)
-        set(asset_subdirectory "local-audio-assets")
-        message("Using locally generated audio assets - EXTERNALS/local-audio-assets")
-    else()
-        message("WARNING - Locally generated audio assets do NOT exists!")
-        message("Reverting back to use DEPS assets")
-    endif()
-    message("----------------------------------------------------------------------")
-endif()
-
-set(sound_platform "victor_linux")
-if(MACOSX)
-    set(sound_platform "dev_mac")
-endif()
-
-anki_build_copydirectory_assets(
-    TARGET ${sound_target}
-    SRCLIST_DIR "externals/${asset_subdirectory}/victor_robot/${sound_platform}"
-    OUTPUT_DIR "${CMAKE_BINARY_DIR}/data/assets/cozmo_resources/sound"
-    RELATIVE_OUTPUT_DIR "cozmo_resources/sound"
-    OUT_DSTS ASSET_OUTPUT_FILES
-    OUT_RELATIVE_DSTS ASSET_OUTPUT_RELATIVE_DSTS
+set(sound_source "${CMAKE_CURRENT_SOURCE_DIR}/externals/victor-audio-assets")
+set(sound_output "${CMAKE_BINARY_DIR}/data/assets/cozmo_resources/sound")
+file(GLOB_RECURSE sound_inputs CONFIGURE_DEPENDS
+    "${sound_source}/sounds/*"
+    "${sound_source}/mixer/*.json"
+    "${sound_source}/scripts/*.py"
+    "${sound_source}/clad/*"
 )
+set(sound_outputs "")
+foreach(sound_file sounds.bin bank.json audioBehaviorSceneEvents.json)
+    list(APPEND sound_outputs "${sound_output}/${sound_file}")
+    list(APPEND ASSET_OUTPUT_RELATIVE_DSTS "cozmo_resources/sound/${sound_file}")
+endforeach()
+list(APPEND ASSET_OUTPUT_FILES ${sound_outputs})
+add_custom_command(
+    COMMENT "Packing sounds"
+    OUTPUT ${sound_outputs}
+    DEPENDS ${sound_inputs}
+    COMMAND python3 -B ${sound_source}/scripts/build.py ${sound_output} --quiet --cache ${CMAKE_BINARY_DIR}/sound_cache
+)
+add_custom_target(cozmo_resources_sound ALL DEPENDS ${sound_outputs})
 
-add_asset_target(${sound_target})
+add_asset_target(cozmo_resources_sound)
 
 #
 # cozmo_resources_config

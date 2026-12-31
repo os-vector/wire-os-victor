@@ -256,7 +256,7 @@ Result TextToSpeechComponent::CreateSpeech(const TTSID_t ttsID,
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //
-// Deliver audio data to wwise audio engine
+// Deliver audio data to the sound engine
 //
 bool TextToSpeechComponent::PrepareAudioEngine(const TTSID_t ttsID,
                                                float& out_duration_ms)

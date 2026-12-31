@@ -23,7 +23,6 @@
 
 namespace Anki {
 namespace AudioEngine {
-class SoundbankLoader;
 }
 namespace AudioMetaData {
 namespace GameParameter {
@@ -96,7 +95,6 @@ public:
 private:
   
   const Anim::AnimContext* _animContext = nullptr;
-  std::unique_ptr<AudioEngine::SoundbankLoader> _soundbankLoader;
   // Parameter Value Update functionality
   AudioEngine::AudioEngineCallbackId _parameterUpdateCallbackId = AudioEngine::kInvalidAudioEngineCallbackId;
   std::map<AudioMetaData::GameParameter::ParameterType,

@@ -19,6 +19,7 @@ file(STRINGS "${ANKI_SRCLIST_DIR}/robot_clad.srcs.lst" ROBOT_SRCS)
 
 set(CLAD_INCLUDES
     "${CMAKE_SOURCE_DIR}/robot/clad/src"
+    "${CMAKE_SOURCE_DIR}/EXTERNALS/victor-audio-assets"
     "${CMAKE_SOURCE_DIR}/coretech/vision/clad_src"
 )
 
@@ -26,9 +27,26 @@ set(ENGINE_CLAD_INCLUDES
     "${CMAKE_SOURCE_DIR}/clad/src/"
     "${CMAKE_SOURCE_DIR}/lib/util/source/anki/clad/"
     "${CMAKE_SOURCE_DIR}/robot/clad/src/"
+    "${CMAKE_SOURCE_DIR}/EXTERNALS/victor-audio-assets/"
     "${CMAKE_SOURCE_DIR}/coretech/vision/clad_src/"
     "${CMAKE_SOURCE_DIR}/coretech/common/clad_src/"
 )
+
+set(SOUND_CLAD_DIR "../../EXTERNALS/victor-audio-assets")
+foreach(SOUND_CLAD_FLAVOR engine robot)
+    set(SOUND_CLAD_${SOUND_CLAD_FLAVOR}_SRCS "")
+    foreach(SOUND_CLAD_FILE audioEventTypes.h audioEventTypes.cpp)
+        set(SOUND_CLAD_INPUT "${CMAKE_CURRENT_SOURCE_DIR}/${SOUND_CLAD_DIR}/clad/compiled/${SOUND_CLAD_FLAVOR}/${SOUND_CLAD_FILE}")
+        set(SOUND_CLAD_OUTPUT "${CMAKE_SOURCE_DIR}/generated/clad/${SOUND_CLAD_FLAVOR}/clad/audio/${SOUND_CLAD_FILE}")
+        add_custom_command(
+            OUTPUT "${SOUND_CLAD_OUTPUT}"
+            DEPENDS "${SOUND_CLAD_INPUT}"
+            COMMAND ${CMAKE_COMMAND} -E copy "${SOUND_CLAD_INPUT}" "${SOUND_CLAD_OUTPUT}"
+            COMMENT "Copying ${SOUND_CLAD_FLAVOR} ${SOUND_CLAD_FILE}"
+        )
+        list(APPEND SOUND_CLAD_${SOUND_CLAD_FLAVOR}_SRCS "${SOUND_CLAD_OUTPUT}")
+    endforeach()
+endforeach()
 
 generate_clad_cpp(
     SRCS ${ROBOT_SRCS}
@@ -47,6 +65,14 @@ generate_clad_py(
     OUTPUT_SRCS CLAD_PY_GEN_ROBOT_SRCS
 )
 
+generate_clad_py(
+    TARGET "sound_clad_python"
+    SRCS "${SOUND_CLAD_DIR}/clad/audio/audioEventTypes.clad"
+    RELATIVE_SRC_DIR "${SOUND_CLAD_DIR}"
+    OUTPUT_DIR "${CLAD_PY_OUTPUT_DIR}"
+    OUTPUT_SRCS CLAD_PY_GEN_SOUND_SRCS
+)
+
 file(STRINGS "${ANKI_SRCLIST_DIR}/robot_clad.headers.lst" ROBOT_HASH_SRCS)
 
 generate_clad(
@@ -61,6 +87,7 @@ generate_clad(
 )
 
 add_library(robot_clad STATIC
+    ${SOUND_CLAD_engine_SRCS}
     ${CLAD_CPP_GEN_ROBOT_SRCS}
     ${CLAD_HASH_GEN_ROBOT_SRCS}
 )
@@ -270,6 +297,7 @@ list(APPEND CLAD_UNION_EMITTER_SRCS ${CLAD_A2E_HELPER_GEN_ROBOT_SRCS})
 #
 
 add_library(robot_clad_cpplite STATIC
+    ${SOUND_CLAD_robot_SRCS}
     ${CLAD_CPP_GEN_ROBOT_SRCS}
     # ${CLAD_PY_GEN_ROBOT_SRCS}
     ${CLAD_UNION_EMITTER_SRCS}

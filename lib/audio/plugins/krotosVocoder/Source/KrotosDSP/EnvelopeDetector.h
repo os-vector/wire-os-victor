@@ -11,7 +11,7 @@
 #ifndef ENVELOPEDETECTOR_H_INCLUDED
 #define ENVELOPEDETECTOR_H_INCLUDED
 
-#include <AK/SoundEngine/Common/IAkPluginMemAlloc.h>
+#include "krotosTypes.h"
 #include "RingBuffer.h"
 
 enum DetectionMode

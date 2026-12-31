@@ -7,8 +7,8 @@ This script can be used to help validate that all of the:
 import os
 
 
-# This is the the SoundBanks XML file with audio event info (relative to the EXTERNALS directory)
-SOUNDBANKS_XML_FILE = os.path.join("victor-audio-assets", "metadata", "Dev_Mac", "SoundbanksInfo.xml")
+# This is the clad file with audio event info (relative to the EXTERNALS directory)
+AUDIO_EVENTS_CLAD_FILE = os.path.join("victor-audio-assets", "clad", "audio", "audioEventTypes.clad")
 
 # This is the animations directory (relative to the EXTERNALS directory) that
 # contains animation TAR files
@@ -28,12 +28,6 @@ DURATION_TIME_ATTR = "durationTime_ms"
 EVENT_GROUPS_ATTR = "eventGroups"
 EVENT_IDS_ATTR = "eventIds"
 
-# These are the relevant attribute names in the SoundBanks info XML file
-SOUND_BANKS_XML_ATTR = "SoundBanks"
-INCLUDED_EVENTS_XML_ATTR = "IncludedEvents"
-AUDIO_EVENT_NAME_XML_ATTR = "Name"
-AUDIO_EVENT_ID_XML_ATTR = "Id"
-
 # These are the relevant attribute names in the animation group JSON files
 ANIM_GROUP_JSON_TOP_KEY = "Animations"
 ANIM_NAME_ATTR = "Name"
@@ -42,7 +36,6 @@ ANIM_NAME_ATTR = "Name"
 import re
 import tarfile
 import json
-import xml.etree.ElementTree as ET
 import tempfile
 import zipfile
 
@@ -116,35 +109,13 @@ def get_clips_in_anim_group(json_file):
     return (anim_group_name, anim_clips)
 
 
-def get_audio_events_in_soundbanks_info_xml_file(xml_file, sound_banks_attr=SOUND_BANKS_XML_ATTR,
-                                                 included_events_attr=INCLUDED_EVENTS_XML_ATTR,
-                                                 audio_event_name_attr=AUDIO_EVENT_NAME_XML_ATTR,
-                                                 audio_event_id_attr=AUDIO_EVENT_ID_XML_ATTR):
+def get_audio_events_in_clad_file(clad_file):
     """
-    Use this function to parse the SoundbanksInfo.xml file that contains audio event info.
+    Use this function to parse the audioEventTypes.clad file that contains audio event info.
     """
-    all_audio_events = []
-
-    if not xml_file or not os.path.isfile(xml_file):
-        raise ValueError("Invalid XML file provided: %s" % xml_file)
-    with open(xml_file, 'r') as fh:
-        xml_data = fh.read()
-    xml_data = xml_data.strip()
-
-    root = ET.fromstring(xml_data)
-    for sound_banks in root.iter(sound_banks_attr):
-        for all_events in sound_banks.iter(included_events_attr):
-            for event in all_events:
-                # The numerical event ID is what really matters for Wwise audio events,
-                # so the event name strings are NOT case sensitive. Therefore, we convert
-                # to lowercase here and compare to lowercase event names later.
-                event_name = event.get(audio_event_name_attr)
-                event_name = event_name.lower()
-                event_id = event.get(audio_event_id_attr)
-                event_id = int(event_id)
-                all_audio_events.append((event_name, event_id))
-
-    return all_audio_events
+    with open(clad_file, 'r') as fh:
+        events = re.search(r'enum \w+ GenericEvent\s+\{(.*?)\}', fh.read(), re.S).group(1)
+    return [(name.lower(), int(event_id)) for name, event_id in re.findall(r'(\w+)\s*=\s*(\d+)', events)]
 
 
 def get_audio_event_usage_in_anim(json_file, all_available_events):
@@ -214,7 +185,7 @@ def _check_using_event_name(audio_events, audio_ids, all_available_events,
         raise ValueError("Bad audio keyframe in %s has mismatched number of audio "
                          "event IDs and names: %s" % (json_file, keyframe))
     for idx in range(len(audio_events)):
-        # The numerical event ID is what really matters for Wwise audio events,
+        # The numerical event ID is what really matters for audio events,
         # so the event name strings are NOT case sensitive. Therefore, we converted
         # to lowercase earlier and compare to lowercase event names here.
         audio_event = str(audio_events[idx]).lower()
@@ -281,7 +252,7 @@ def check_anims_all_anim_groups(externals_dir, anim_assets_dir=ANIM_ASSETS_DIR,
 
 
 def check_audio_events_all_anims(externals_dir, anim_assets_dir=ANIM_ASSETS_DIR,
-                                 soundbanks_xml_file=SOUNDBANKS_XML_FILE):
+                                 audio_events_clad_file=AUDIO_EVENTS_CLAD_FILE):
     """
     This function will raise ValueError with relevant info if any
     animations use any audio events that are unavailable.
@@ -289,11 +260,9 @@ def check_audio_events_all_anims(externals_dir, anim_assets_dir=ANIM_ASSETS_DIR,
     problem_msg = "Unable to validate audio events used in animations because: %s"
 
     # Get a list of all available audio events
-    soundbanks_xml_file = os.path.join(externals_dir, soundbanks_xml_file)
-    #print("Soundbanks XML file = %s" % soundbanks_xml_file)
     try:
-        all_audio_events = get_audio_events_in_soundbanks_info_xml_file(soundbanks_xml_file)
-    except (IOError, OSError, ValueError, ET.ParseError) as e:
+        all_audio_events = get_audio_events_in_clad_file(os.path.join(externals_dir, audio_events_clad_file))
+    except OSError as e:
         raise ValueError(problem_msg % e)
 
     # Check all audio events in all animations and keep track of what unavailable

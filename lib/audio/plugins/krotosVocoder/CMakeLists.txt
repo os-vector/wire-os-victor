@@ -13,9 +13,6 @@ target_compile_options(krotos_vocoder
 
 target_include_directories(krotos_vocoder
   PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/WwisePlugin>
-  PRIVATE
-  $<BUILD_INTERFACE:${WWISE_SDK_ROOT}/include>
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Source>
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Source/KrotosDSP>
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Source/PitchTracking>

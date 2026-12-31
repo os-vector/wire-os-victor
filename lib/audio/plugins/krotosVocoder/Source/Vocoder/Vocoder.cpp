@@ -11,8 +11,7 @@ Author:  Mathieu Carre
 #include "Vocoder.h"
 
 #ifdef AUDIOKINETIC
-#include <AK/Tools/Common/AkPlatformFuncs.h>
-#include <AK/SoundEngine/Common/IAkPluginMemAlloc.h>
+#include "krotosTypes.h"
 #endif
 
 #include "KrotosVectorOperations.h"

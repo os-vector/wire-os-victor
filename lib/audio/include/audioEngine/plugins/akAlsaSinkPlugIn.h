@@ -21,8 +21,6 @@
 #include <cstdint>
 #include <mutex>
 
-class AkAlsaSink;
-
 namespace Anki {
 namespace AudioEngine {
 namespace PlugIns {
@@ -64,10 +62,6 @@ public:
   
 private:
 
-#if defined VICOS && not defined EXCLUDE_ANKI_AUDIO_LIBS
-  AkAlsaSink* _pluginInstance;
-#endif
-  
   AudioEngine::AudioUInt32 _audioThreadAffinityMask;
   AkAlsaSinkPluginTypes::WriteBufferToAlsaCallbackFunc _writeToAlsaCallback;
 

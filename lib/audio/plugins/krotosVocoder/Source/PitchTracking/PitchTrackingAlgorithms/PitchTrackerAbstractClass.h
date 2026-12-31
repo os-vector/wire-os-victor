@@ -11,7 +11,7 @@ Author:  KrotosMacMini
 ==============================================================================
 */
 
-#include <AK/SoundEngine/Common/IAkPluginMemAlloc.h>
+#include "krotosTypes.h"
 #include "audio-analysis-framework/libraries/kiss_fft/kiss_fft.h"
 #include <vector>
 

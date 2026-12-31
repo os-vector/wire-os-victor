@@ -10,8 +10,7 @@
 #include "PitchTracker.h"
 
 
-#include <AK/Tools/Common/AkPlatformFuncs.h>
-#include <AK/SoundEngine/Common/IAkPluginMemAlloc.h>
+#include "krotosTypes.h"
 
 using namespace std;
 

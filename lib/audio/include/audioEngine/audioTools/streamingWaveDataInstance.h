@@ -25,8 +25,6 @@
 #include <queue>
 
 
-class AkAudioBuffer;
-
 namespace Anki {
 namespace AudioEngine {
 struct StandardWaveDataContainer;
@@ -78,8 +76,7 @@ public:
   // Amount Time received
   float GetApproximateTimeReceived_sec() const { return (_numberOfFramesReceived / static_cast<float>(_sampleRate)); }
 
-  // Return true when all data stream has been received and played back
-  bool WriteToPluginBuffer( AkAudioBuffer* inOut_buffer );
+  size_t ReadSamples( float* samples, size_t count, bool& isDone );
 
 
 private:
@@ -113,8 +110,6 @@ private:
   // queue and attempt to update current stream.
   // Return true if the current stream is still valid or is able to be set to the next stream in queue
   bool CheckCurrentStreamState();
-  // Write continuous data into wwise buffer from current stream
-  size_t WriteContinuousData( AkAudioBuffer* inOut_buffer, size_t bufferPlayheadIdx );
 };
 
 } // Audio Engine

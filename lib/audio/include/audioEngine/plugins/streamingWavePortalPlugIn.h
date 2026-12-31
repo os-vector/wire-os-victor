@@ -8,7 +8,7 @@
  *              is intended to be interacted with at app level.
  *
  * Note:        This Plug-in will assert if you don't set the Audio Data Stream before the plug-in is called by audio
- *              engine (Wwise)
+ *              engine
  *
  * Copyright: Anki, Inc. 2018
  */
@@ -29,7 +29,6 @@
 namespace Anki {
 namespace AudioEngine {
 namespace PlugIns {
-class StreamingWavePortalFx;
 
 
 class AUDIOENGINE_EXPORT StreamingWavePortalPlugIn
@@ -77,11 +76,6 @@ public:
   void SetInitCallback( PluginCallbackFunc callback ) { _initFunc = callback; }
   void SetTerminateCallback( PluginCallbackFunc callback ) { _termFunc = callback; }
 
-
-  // This is for private use only
-  // Wwise SDK's expects a c function when registering a plug-in. This method allows that callback function to
-  // integrate the plug-in Fx with this class.
-  void SetupEnginePlugInFx( StreamingWavePortalFx* plugIn );
 
 private:
 

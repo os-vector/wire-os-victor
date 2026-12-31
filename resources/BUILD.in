@@ -23,41 +23,6 @@ asset_project(
 
 
 asset_project(
-    name = 'cozmo_resources_sound',
-    srcs = [],
-    platform_srcs = [
-        ('vicos', subdir_glob([
-            ('externals/victor-audio-assets/victor_robot/victor_linux', '**/*')
-            ],
-            prefix = 'sound')
-        ),
-        ('mac', subdir_glob([
-            ('externals/victor-audio-assets/victor_robot/dev_mac', '**/*')
-            ],
-            prefix = 'sound')
-        ),
-    ]
-)
-
-asset_project(
-    name = 'cozmo_resources_local_sound',
-    srcs = [],
-    platform_srcs = [
-        ('vicos', subdir_glob([
-            ('externals/local-audio-assets/victor_robot/victor_linux', '**/*')
-            ],
-            prefix = 'sound')
-        ),
-        ('mac', subdir_glob([
-            ('externals/local-audio-assets/victor_robot/dev_mac', '**/*')
-            ],
-            prefix = 'sound')
-        ),
-    ]
-)
-
-
-asset_project(
     name = 'cozmo_resources_config',
     srcs = glob([
                 'config/**/*',

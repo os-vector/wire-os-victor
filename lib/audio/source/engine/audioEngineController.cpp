@@ -13,8 +13,7 @@
 #include "audioEngine/audioScene.h"
 #include "audioEngine/plugins/ankiPluginInterface.h"
 #include "audioEngine/musicConductor.h"
-#include "engine/audioFilePackageLowLevelIOBlocking.h"
-#include "engine/wwiseComponent.h" // TODO: Confirm this can be compiled out
+#include "engine/sound/soundEngineComponent.h"
 #include "json/json.h"
 #include "util/fileUtils/fileUtils.h"
 #include "util/helpers/templateHelpers.h"
@@ -22,11 +21,6 @@
 #include <assert.h>
 #include <vector>
 #include <algorithm>
-
-// Debug logs are off by default
-#ifndef HijackAudioPlugInDebugLogs
-#define HijackAudioPlugInDebugLogs 0
-#endif
 
 // Allow the build to include/exclude the audio libs
 //#define EXCLUDE_ANKI_AUDIO_LIBS 0
@@ -58,7 +52,7 @@ static std::vector<std::pair<AudioCallbackContext*, std::unique_ptr<const AudioC
 AudioEngineController::AudioEngineController()
 {
 #if USE_AUDIO_ENGINE
-  _engineComponent.reset(new WwiseComponent());
+  _engineComponent.reset(new SoundEngineComponent());
 #endif
 }
 
@@ -118,24 +112,6 @@ bool AudioEngineController::WriteAudioOutputCapture( bool write, const std::stri
   return false;
 }
   
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-void AudioEngineController::AddZipFiles( const std::vector<std::string>& pathsToZipFiles )
-{
-#if USE_AUDIO_ENGINE
-  _engineComponent->AddZipFiles( pathsToZipFiles );
-#endif
-}
-
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-bool AudioEngineController::CheckFileExists( const std::string& fileName )
-{
-  bool exists = false;
-#if USE_AUDIO_ENGINE
-  exists = _engineComponent->CheckFileExists( fileName );
-#endif  
-  return exists;
-}
-
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 AudioEngineCallbackId AudioEngineController::RegisterGlobalCallback( AudioEngineCallbackFlag callbackFlag,
                                                                      AudioEngineCallbackFunc&& callbackFunc )
@@ -213,11 +189,6 @@ AudioPlayingId AudioEngineController::PostAudioEvent( AudioEventId eventId,
                                                                AudioCallbackErrorType::EventFailed ) );
       Anki::Util::SafeDelete( callbackContext );
     }
-    
-#if HijackAudioPlugInDebugLogs
-    _plugInLog.emplace_back( TimeLog( LogEnumType::Post, "EventId: " + std::to_string(eventId),
-                                      Util::Time::UniversalTime::GetCurrentTimeInNanoseconds() ));
-#endif
   }
 #endif
   
@@ -236,7 +207,7 @@ AudioPlayingId AudioEngineController::PostAudioEvent( AudioEventId eventId,
 void AudioEngineController::SetQuietEventFunc( std::function<bool(AudioEventId eventId)>&& func )
 {
 #if USE_AUDIO_ENGINE
-  WwiseComponent::SetQuietEventFunc( std::move( func ) );
+  SoundEngineComponent::SetQuietEventFunc( std::move( func ) );
 #endif
 }
 
@@ -245,7 +216,7 @@ uint64_t AudioEngineController::GetLastNoisyEventTime_ms() const
 {
   uint64_t time_ms = 0;
 #if USE_AUDIO_ENGINE
-  time_ms = WwiseComponent::GetLastNoisyEventTime_ms();
+  time_ms = SoundEngineComponent::GetLastNoisyEventTime_ms();
 #endif
   return time_ms;
 }
@@ -500,7 +471,7 @@ uint32_t AudioEngineController::GetAudioIdFromString( const std::string& name )
 {
   uint32_t audioId = kInvalidAudioEventId;
 #if USE_AUDIO_ENGINE
-  audioId = WwiseComponent::GetAudioIdFromString( name );
+  audioId = SoundEngineComponent::GetAudioIdFromString( name );
 #endif
   return audioId;
 }
@@ -563,21 +534,6 @@ bool AudioEngineController::LoadAudioScene( const std::string& sceneName )
     return false;
   }
 
-  // Add Zip files to search path
-  // NOTE: Must be full path to zip file
-  // TODO: May need to append base path to zip file names to make this more portable.
-  if ( !sceneIt->second.ZipFiles.empty() ) {
-    AddZipFiles( sceneIt->second.ZipFiles );
-  }
-  
-  // Load Banks
-  for ( auto& bankName : sceneIt->second.Banks ) {
-    const bool success = LoadSoundbank( bankName );
-    if (!success) {
-      return false;
-    }
-  }
-
   // Prepare all events & default States
   if ( sceneIt->second.Events.size() > 0) {
     AudioNameList eventNames;
@@ -614,11 +570,6 @@ bool AudioEngineController::UnloadAudioScene( const std::string& sceneName )
     _engineComponent->PrepareEvents( eventNames, false);
   }
 
-  // Unload Banks
-  for ( auto& bankName : audioSceneIt->second.Banks ) {
-    UnloadSoundbank( bankName );
-  }
-
   auto activeSceneIt = std::find( _activeSceneNames.begin(), _activeSceneNames.end(), sceneName );
   if ( activeSceneIt == _activeSceneNames.end() ) {
     AUDIO_LOG( "AudioEngineController.UnloadAudioScene Audio Secene %s is NOT in Active list", sceneName.c_str() );
@@ -643,66 +594,6 @@ const AudioScene* AudioEngineController::GetAudioScene( const std::string& scene
   scene = &sceneIt->second;
 #endif
   return scene;
-}
-
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-bool AudioEngineController::LoadSoundbank( const std::string& bankName )
-{
-  bool success = false;
-#if USE_AUDIO_ENGINE
-
-  // Check if bank is already loaded
-  const auto& it = std::find( _loadedBankNames.begin(), _loadedBankNames.end(), bankName );
-  if ( it == _loadedBankNames.end() ) {
-    // Didn't find bank, load it
-    if ( _engineComponent->LoadBank( bankName ) ) {
-      _loadedBankNames.push_back( bankName );
-      success = true;
-      PRINT_CH_DEBUG(kLogChannelName, "AudioEngineController.LoadSoundbank",
-                     "Successfully loaded sound bank '%s'", bankName.c_str() );
-    }
-    else {
-      PRINT_NAMED_WARNING("AudioEngineController.LoadSoundbank",
-                          "Failed to load soundbank '%s'", bankName.c_str() );
-    }
-  }
-  else {
-    PRINT_NAMED_WARNING("AudioEngineController.LoadSoundbank",
-                        "Soundbank '%s' is already loaded", bankName.c_str() );
-  }
-  
-#endif
-  return success;
-}
-
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-bool AudioEngineController::UnloadSoundbank( const std::string& bankName )
-{
-  bool success = false;
-#if USE_AUDIO_ENGINE
-  
-  // Check if bank is loaded
-  const auto& it = std::find( _loadedBankNames.begin(), _loadedBankNames.end(), bankName );
-  if ( it != _loadedBankNames.end() ) {
-    // Found Bank, unload it
-    if ( _engineComponent->UnloadBank( bankName ) ) {
-      _loadedBankNames.erase( it );
-      success = true;
-      PRINT_CH_DEBUG(kLogChannelName, "AudioEngineController.UnloadSoundbank",
-                     "Successfully unloaded soundbank '%s'", bankName.c_str() );
-    }
-    else {
-      PRINT_NAMED_WARNING("AudioEngineController.UnloadSoundbank",
-                          "Failed to unload soundbank '%s'", bankName.c_str() );
-    }
-  }
-  else {
-    PRINT_NAMED_WARNING("AudioEngineController.UnloadSoundBank",
-                        "Soundbank '%s' is NOT loaded", bankName.c_str() );
-  }
-  
-#endif
-  return success;
 }
 
   

@@ -11,7 +11,7 @@ Author:  KrotosMacMini
 ==============================================================================
 */
 
-#include <AK/SoundEngine/Common/IAkPluginMemAlloc.h>
+#include "krotosTypes.h"
 
 #include "Autocorrelation.h"
 #include "Cepstrum.h"

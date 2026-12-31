@@ -1,12 +1,8 @@
 #ifndef _KROTOS_VOCODERFXDSP_H_
 #define _KROTOS_VOCODERFXDSP_H_
 
-#include <AK/SoundEngine/Common/AkTypes.h>
-#include <AK/Plugin/PluginServices/AkFXTailHandler.h>
-#include <AK/SoundEngine/Common/IAkPluginMemAlloc.h>
-#include <AK/SoundEngine/Common/AkCommonDefs.h>
+#include "krotosTypes.h"
 #include "KrotosVocoderFXParams.h"
-#include <AK/DSP/AkDelayLineMemoryStream.h>
 
 #include "Vocoder.h"
 

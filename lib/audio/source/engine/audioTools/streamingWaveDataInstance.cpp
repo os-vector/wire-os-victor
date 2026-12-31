@@ -19,13 +19,13 @@
 #include "audioEngine/audioTools/streamingWaveDataInstance.h"
 #include "audioEngine/audioTools/standardWaveDataContainer.h"
 #include "util/logging/logging.h"
+#include <algorithm>
+#include <cstring>
 
 
 // Compile Out
 #ifndef EXCLUDE_ANKI_AUDIO_LIBS
 #define USE_AUDIO_ENGINE 1
-#include <AK/SoundEngine/Common/IAkPlugin.h>
-
 #else
 #define USE_AUDIO_ENGINE 0
 #endif
@@ -83,55 +83,6 @@ bool StreamingWaveDataInstance::AppendStandardWaveData( StandardWaveDataContaine
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-bool StreamingWaveDataInstance::WriteToPluginBuffer( AkAudioBuffer* inOut_buffer )
-{
-  // Return true when all data stream has been received and played back
-  bool success = true;
-
-#if USE_AUDIO_ENGINE
-
-  if ( _bufferState == BufferState::Waiting ) {
-    UpdateCurrentStream();
-    // Check updated state
-    if ( _bufferState == BufferState::Waiting ) {
-      // Still waiting
-      // NOTE: We are investigating why tts generator is taking so long to produce the last frame and reporting that it
-      //       is done producing data. Because of this, this log may show up in situations where we have completed
-      //       playing tts speech.
-      LOG_WARNING("StreamingWaveDataInstance.WriteToPluginBuffer", "No Data, plugin will be starved");
-      return false;
-    }
-  }
-
-  size_t bufferPlayhead = 0;
-  while ( (bufferPlayhead < inOut_buffer->MaxFrames()) && (_bufferState == BufferState::HasData) ) {
-
-    bufferPlayhead += WriteContinuousData( inOut_buffer, bufferPlayhead );
-
-    if ( !CheckCurrentStreamState() ) {
-      // Current Stream is empty
-      if ( _bufferState == BufferState::Waiting ) {
-        LOG_WARNING("StreamingWaveDataInstance.WriteToPluginBuffer", "No Data, plugin will be starved");
-      }
-    }
-  } // while ()
-
-  // Tell wwise no more data when buffer has completely played all data
-  inOut_buffer->eState = (_bufferState == BufferState::Completed) ? AK_NoMoreData : AK_DataReady;
-
-  // Pad end of buffer
-  if ( inOut_buffer->uValidFrames < inOut_buffer->MaxFrames() ) {
-    // Pad end of buffer with zeros
-    inOut_buffer->ZeroPadToMaxFrames();
-  }
-
-  success = ( inOut_buffer->eState == AK_NoMoreData );
-#endif
-
-  return success;
-}
-
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 void StreamingWaveDataInstance::UpdateCurrentStream()
 {
   std::lock_guard<std::mutex> lock(_lock);
@@ -164,34 +115,26 @@ bool StreamingWaveDataInstance::CheckCurrentStreamState()
   return true;
 }
 
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-size_t StreamingWaveDataInstance::WriteContinuousData( AkAudioBuffer* inOut_buffer, size_t bufferPlayheadIdx )
+size_t StreamingWaveDataInstance::ReadSamples( float* samples, size_t count, bool& isDone )
 {
-  // TODO: Add Support for multiple channels
-  size_t frameCount = 0;
-
-#if USE_AUDIO_ENGINE
-  // Set Min Frame Count only using the current stream
-  const size_t bufferSize = inOut_buffer->MaxFrames() - bufferPlayheadIdx;
-  size_t streamSize = _currentStream->bufferSize - _playheadIdx;
-  frameCount = bufferSize < streamSize ? bufferSize : streamSize;
-  inOut_buffer->uValidFrames = frameCount + bufferPlayheadIdx;
-  ASSERT_NAMED(inOut_buffer->uValidFrames <= inOut_buffer->MaxFrames(),
-               "StreamingWaveDataInstance.WriteContinuousData.InvalidValidFrames");
-
-  // Copy data into current wwise stream
-  // TODO: This is only for mono sources
-  AkSampleType* destination = inOut_buffer->GetChannel(0) + bufferPlayheadIdx;
-  AkSampleType* source = _currentStream->audioBuffer.get() + _playheadIdx;
-  memcpy( destination, source, sizeof(AkSampleType) * frameCount );
-
-  _playheadIdx += frameCount;
-  _numberOfFramesPlayed += frameCount;
-#endif
-
-  return frameCount;
+  if ( _bufferState == BufferState::Waiting ) {
+    UpdateCurrentStream();
+  }
+  size_t samplesRead = 0;
+  while ( samplesRead < count && _bufferState == BufferState::HasData ) {
+    const size_t length = std::min<size_t>( count - samplesRead, _currentStream->bufferSize - _playheadIdx );
+    memcpy( samples + samplesRead, _currentStream->audioBuffer.get() + _playheadIdx, length * sizeof( float ) );
+    _playheadIdx += length;
+    _numberOfFramesPlayed += length;
+    samplesRead += length;
+    CheckCurrentStreamState();
+  }
+  if ( _bufferState == BufferState::Waiting ) {
+    LOG_WARNING( "StreamingWaveDataInstance.ReadSamples", "No data, stream is starved" );
+  }
+  isDone = ( _bufferState == BufferState::Completed );
+  return samplesRead;
 }
-
 
 } // Audio Engine
 } // Anki

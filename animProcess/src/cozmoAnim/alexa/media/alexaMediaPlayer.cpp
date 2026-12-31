@@ -108,7 +108,7 @@ namespace {
 
   constexpr int kMaxPlayTries = 20;
 
-  // define wwise objects depending on player type
+  // define sound engine objects depending on player type
   constexpr PluginId_t kPluginIdTTS = 10;
   constexpr PluginId_t kPluginIdAudio = 11;
   constexpr PluginId_t kPluginIdAlerts = 12;
@@ -561,7 +561,7 @@ bool AlexaMediaPlayer::play( SourceId id )
       return;
     }
 
-    // new waveData instance to hold data passed to wwise
+    // new waveData instance to hold data passed to the sound engine
     _waveData = AudioEngine::PlugIns::StreamingWavePortalPlugIn::CreateDataInstance();
 
     // reset plugin
@@ -937,7 +937,7 @@ uint64_t AlexaMediaPlayer::getNumBytesBuffered()
   LOG( "getNumBytesBuffered NOT IMPLEMENTED" );
   // This should return "the number of bytes queued up in the media player buffers."
   // _attemptedDecodeBytes is the number of bytes downloaded, but we still need the number of bytes played (likely bytes
-  // actually played, not just sent to wwise). I have no idea how the return value of this method is used.
+  // actually played, not just sent to the sound engine). I have no idea how the return value of this method is used.
   return 0;
 }
 

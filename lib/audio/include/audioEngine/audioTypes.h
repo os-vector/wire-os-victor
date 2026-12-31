@@ -9,7 +9,6 @@
  *  Description:
  *  - Interface that encapsulates the underlying sound engine
  *  - Hides all engine specific details behind this interface
- *  - Most types mirror those of Wwise's AkTypes.h, therefore don't change without confirming
  *
  ***********************************************************************************************************************/
 

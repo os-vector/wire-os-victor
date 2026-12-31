@@ -2,12 +2,6 @@ cmake_minimum_required(VERSION 3.10)
 
 project(anki_audio)
 
-if (NOT DEFINED ANKI_LIB_AUDIO_PLUGINS)
-  message(FATAL_ERROR "You must define ANKI_LIB_AUDIO_PLUGINS before including this library")
-  message(FATAL_ERROR "Try set(ANKI_LIB_AUDIO_PLUGINS AE_AK_COMPRESSOR_FX AE_AK_DELAY_FX...)")
-  return()
-endif()
-
 list(APPEND CMAKE_MODULE_PATH
   ${CMAKE_CURRENT_SOURCE_DIR}/cmake
 )
@@ -33,212 +27,10 @@ if (NOT TARGET clad)
 endif()
 
 #
-# wwise
-#
-
-include(wwise)
-
-#
-# zipreader
-#
-
-add_library(zipreader
-  STATIC
-  zipreader/zipReader.cpp
-  zipreader/zipReader.h
-)
-
-target_compile_options(zipreader
-  PRIVATE
-  ${ANKI_BUILD_CXX_COMPILE_OPTIONS}
-)
-
-target_compile_definitions(zipreader
-  PRIVATE
-  ${ANKI_BUILD_CXX_COMPILE_DEFINITIONS}
-)
-
-target_include_directories(zipreader 
-  PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/zipreader>
-)
-
-anki_build_target_license(zipreader "ANKI")
-
-anki_build_strip(TARGET zipreader)
-
-
-#
-# Hijack Audio plugin
-#
-
-set(HIJACK_DIR ${CMAKE_CURRENT_SOURCE_DIR}/plugins/hijackAudio)
-
-add_library(hijack_audio
-  STATIC
-  ${HIJACK_DIR}/pluginSource/hijackFx.cpp
-  ${HIJACK_DIR}/pluginSource/hijackFxDsp.cpp
-  ${HIJACK_DIR}/pluginSource/hijackFxParams.cpp
-)
-
-target_compile_options(hijack_audio
-  PRIVATE
-  ${ANKI_BUILD_CXX_COMPILE_OPTIONS}
-  -Wno-deprecated-declarations
-  -Wno-undef
-)
-
-target_compile_definitions(hijack_audio
-  PRIVATE
-  ${ANKI_BUILD_CXX_COMPILE_DEFINITIONS}
-)
-
-target_include_directories(hijack_audio
-  PUBLIC
-  $<BUILD_INTERFACE:${HIJACK_DIR}/pluginInclude>
-  # PRIVATE - BRC-TODO: should be private be needs hijackFx.h
-  $<BUILD_INTERFACE:${HIJACK_DIR}/pluginSource>
-  PRIVATE
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<BUILD_INTERFACE:${WWISE_SDK_ROOT}/include>
-)
-
-anki_build_target_license(hijack_audio "ANKI")
-
-anki_build_strip(TARGET hijack_audio)
-
-
-#
-# Wave Portal plugin
-#
-
-set(WAVEPORTAL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/plugins/wavePortal)
-
-add_library(wave_portal
-  STATIC
-  ${WAVEPORTAL_DIR}/pluginSource/wavePortalFx.cpp
-  ${WAVEPORTAL_DIR}/pluginSource/wavePortalFxParams.cpp
-)
-
-target_compile_options(wave_portal
-  PRIVATE
-  ${ANKI_BUILD_CXX_COMPILE_OPTIONS}
-  -Wno-deprecated-declarations
-  -Wno-undef
-)
-
-target_compile_definitions(wave_portal
-  PRIVATE
-  ${ANKI_BUILD_CXX_COMPILE_DEFINITIONS}
-)
-
-target_include_directories(wave_portal
-  PUBLIC
-  $<BUILD_INTERFACE:${WAVEPORTAL_DIR}/pluginInclude>
-  # PRIVATE TODO-BRC: should be private be engine needs  wavePortalFx.h
-  $<BUILD_INTERFACE:${WAVEPORTAL_DIR}/pluginSource>
-  PRIVATE
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<BUILD_INTERFACE:${WWISE_SDK_ROOT}/include>
-)
-
-anki_build_target_license(wave_portal "ANKI")
-
-anki_build_strip(TARGET wave_portal)
-
-#
-# Streaming Wave Portal plugin
-#
-
-set(STREAMING_WAVE_PORTAL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/plugins/streamingWavePortal)
-
-add_library(streaming_wave_portal
-  STATIC
-  ${STREAMING_WAVE_PORTAL_DIR}/audioEngineFx/streamingWavePortalFx.cpp
-  ${STREAMING_WAVE_PORTAL_DIR}/audioEngineFx/streamingWavePortalFx.h
-  ${STREAMING_WAVE_PORTAL_DIR}/audioEngineFx/streamingWavePortalId.h
-  ${STREAMING_WAVE_PORTAL_DIR}/audioEngineFx/streamingWavePortalParams.cpp
-  ${STREAMING_WAVE_PORTAL_DIR}/audioEngineFx/streamingWavePortalParams.h
-)
-
-target_compile_options(streaming_wave_portal
-  PRIVATE
-  ${ANKI_BUILD_CXX_COMPILE_OPTIONS}
-  -Wno-deprecated-declarations
-  -Wno-undef
-)
-
-target_compile_definitions(streaming_wave_portal
-  PRIVATE
-  ${ANKI_BUILD_CXX_COMPILE_DEFINITIONS}
-)
-
-target_include_directories(streaming_wave_portal
-  PUBLIC
-  $<BUILD_INTERFACE:${STREAMING_WAVE_PORTAL_DIR}/pluginInclude>
-  $<BUILD_INTERFACE:${STREAMING_WAVE_PORTAL_DIR}/audioEngineFx>
-  PRIVATE
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<BUILD_INTERFACE:${WWISE_SDK_ROOT}/include>
-)
-
-anki_build_target_license(streaming_wave_portal "ANKI")
-
-anki_build_strip(TARGET streaming_wave_portal)
-
-
-#
 # Krotos Vocoder plugin
 #
 add_subdirectory("plugins/krotosVocoder")
 
-
-#
-# Ak Alsa Sink Plugin
-#
-if(VICOS)
-set(AKALSASINK_DIR ${CMAKE_CURRENT_SOURCE_DIR}/plugins/akAlsaSink)
-set(AKALSASINK_PLUGIN_DIR ${AKALSASINK_DIR}/soundEnginePlugin)
-
-add_library(ak_alsa_sink STATIC
-  ${AKALSASINK_PLUGIN_DIR}/AkAlsaSink.cpp
-  ${AKALSASINK_PLUGIN_DIR}/AkAlsaSinkParams.cpp
-  ${AKALSASINK_DIR}/common/src/Logging.cpp
-  ${AKALSASINK_DIR}/common/src/WAVFileWriter.cpp
-)
-
-target_include_directories(ak_alsa_sink
-  PUBLIC  
-  $<BUILD_INTERFACE:${AKALSASINK_DIR}/pluginInclude>
-  $<BUILD_INTERFACE:${AKALSASINK_PLUGIN_DIR}>
-  $<BUILD_INTERFACE:${AKALSASINK_DIR}/common/include>
-  PRIVATE
-  $<BUILD_INTERFACE:${AKALSASINK_DIR}/common/src>
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<BUILD_INTERFACE:${WWISE_SDK_ROOT}/include>
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../simulator/bridge>
-)
-
-target_link_libraries(ak_alsa_sink
-  PRIVATE
-  asound
-  ${WWISE_LIBS}
-  util
-)
-
-target_compile_options(ak_alsa_sink
-  PRIVATE
-  #-DAK_ALSA_SINK_LOGS   # Turn on Plugin Logs
-  -DAK_LINUX            # We are pretending to be Linux Platform
-  -D_POSIX_SOURCE       # Fix ALSA duplicate definition
-  -DVICOS               # Define VICOS here for wwise compat
-)
-
-anki_build_target_license(ak_alsa_sink "ANKI" "Commercial")
-
-anki_build_strip(TARGET ak_alsa_sink)
-
-endif(VICOS)
 
 #
 # audioEngine
@@ -248,44 +40,42 @@ set(AUDIO_ENGINE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/source/engine)
 
 add_library(audio_engine
   ${AUDIO_ENGINE_DIR}/audioCallback.cpp
-  ${AUDIO_ENGINE_DIR}/audioDefaultIOHookBlocking.cpp
   ${AUDIO_ENGINE_DIR}/audioEngineController.cpp
-  ${AUDIO_ENGINE_DIR}/audioFileLocationBase.cpp
-  ${AUDIO_ENGINE_DIR}/audioFilePackage.cpp
-  ${AUDIO_ENGINE_DIR}/audioFilePackageLowLevelIO.inl
-  ${AUDIO_ENGINE_DIR}/audioFilePackageLUT.cpp
-  ${AUDIO_ENGINE_DIR}/audioMultipleFileLocation.inl
   ${AUDIO_ENGINE_DIR}/audioScene.cpp
   ${AUDIO_ENGINE_DIR}/musicConductor.cpp
-  ${AUDIO_ENGINE_DIR}/soundbankBundleInfo.cpp
-  ${AUDIO_ENGINE_DIR}/soundbankLoader.cpp
-  ${AUDIO_ENGINE_DIR}/wwiseComponent.cpp
   ${AUDIO_ENGINE_DIR}/audioTools/audioWaveFileReader.cpp
   ${AUDIO_ENGINE_DIR}/audioTools/streamingWaveDataInstance.cpp
   ${AUDIO_ENGINE_DIR}/plugins/akAlsaSinkPlugIn.cpp
   ${AUDIO_ENGINE_DIR}/plugins/ankiPluginInterface.cpp
-  ${AUDIO_ENGINE_DIR}/plugins/hijackAudioPlugIn.cpp
-  ${AUDIO_ENGINE_DIR}/plugins/wavePortalPlugIn.cpp
   ${AUDIO_ENGINE_DIR}/plugins/streamingWavePortalPlugIn.cpp
+  ${AUDIO_ENGINE_DIR}/sound/filter.cpp
+  ${AUDIO_ENGINE_DIR}/sound/soundBank.cpp
+  ${AUDIO_ENGINE_DIR}/sound/soundEngineComponent.cpp
+  ${AUDIO_ENGINE_DIR}/sound/soundMixer.cpp
+  ${AUDIO_ENGINE_DIR}/sound/speaker.cpp
 )
+
+set(KROTOS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/plugins/krotosVocoder/Source)
+set_source_files_properties(${AUDIO_ENGINE_DIR}/sound/filter.cpp PROPERTIES COMPILE_DEFINITIONS ORBIS)
 
 target_include_directories(audio_engine
   PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   PRIVATE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/source>
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../simulator/bridge>
+  $<BUILD_INTERFACE:${KROTOS_DIR}>
+  $<BUILD_INTERFACE:${KROTOS_DIR}/KrotosDSP>
+  $<BUILD_INTERFACE:${KROTOS_DIR}/PitchTracking>
+  $<BUILD_INTERFACE:${KROTOS_DIR}/PitchTracking/audio-analysis-framework>
+  $<BUILD_INTERFACE:${KROTOS_DIR}/PitchTracking/audio-analysis-framework/libraries>
+  $<BUILD_INTERFACE:${KROTOS_DIR}/PitchTracking/PitchTrackingAlgorithms>
+  $<BUILD_INTERFACE:${KROTOS_DIR}/Vocoder>
+  $<BUILD_INTERFACE:${KROTOS_DIR}/VocoderFX>
 )
 
-#
-# Plugin definitions are defined while building audio engine but
-# are not inherited by downstream targets.  If a downstream target
-# needs to check for a specific plugin, they can add ${ANKI_LIB_AUDIO_PLUGINS}
-# to their definitions.
-#
 target_compile_definitions(audio_engine
   PRIVATE
-  ${ANKI_LIB_AUDIO_PLUGINS}
-  ${ANKI_AUDIO_DEFINITIONS}
   ${ANKI_BUILD_CXX_COMPILE_DEFINITIONS}
 )
 
@@ -322,39 +112,18 @@ elseif(MACOSX)
 endif()
 
 set(AUDIO_ENGINE_LIBS
-  streaming_wave_portal
-  wave_portal
-  hijack_audio
   krotos_vocoder
   clad
   util
-  zipreader
+  asound
+  jsoncpp
   ${PLATFORM_LIBS}
-  ${WWISE_LIBS}
 )
 
-if(VICOS)
-list(APPEND AUDIO_ENGINE_LIBS
-  ak_alsa_sink
+target_link_libraries(audio_engine
+  PRIVATE
+  ${AUDIO_ENGINE_LIBS}
 )
-endif()
-
-# prebuilt shim for ABI compatibility
-if(VICOS)
-  set(WWISE_SOFTFP_SHIM ${AUDIO_ENGINE_DIR}/wwiseSoftfpWrapper.o)
-  set(MATH_SOFTFP_SHIM ${AUDIO_ENGINE_DIR}/mathSoftfpShim.o)
-  target_link_libraries(audio_engine
-    PRIVATE
-    ${AUDIO_ENGINE_LIBS}
-    ${WWISE_SOFTFP_SHIM}
-    ${MATH_SOFTFP_SHIM}
-  )
-else()
-  target_link_libraries(audio_engine
-    PRIVATE
-    ${AUDIO_ENGINE_LIBS}
-  )
-endif()
 
 anki_build_strip(TARGET audio_engine)
 
@@ -440,26 +209,3 @@ target_link_libraries(audio_multiplexer_robot
 anki_build_target_license(audio_multiplexer_robot "ANKI")
 
 anki_build_strip(TARGET audio_multiplexer_robot)
-
-
-#
-# Maya-Wwise plugin
-#
-
-option(BUILD_MAYA_WWISE_PLUGIN "Build Maya plugin" OFF)
-if (BUILD_MAYA_WWISE_PLUGIN)
-  if(MACOSX)
-    add_subdirectory("mayaWwisePlugin")
-  else()
-    message(SEND_ERROR "Anki-Audio: Can only build Maya Plugin for Mac OSX platform!")
-  endif()
-endif()
-
-#
-# Audio Test App
-#
-
-option(BUILD_TEST_AUDIO_APP "Build test audio app" OFF)
-if (BUILD_TEST_AUDIO_APP)
-  add_subdirectory("tools/testAudioApp")
-endif()

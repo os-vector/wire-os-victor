@@ -24,6 +24,7 @@ set(CLAD_INCLUDES
     "${CMAKE_SOURCE_DIR}/clad/src/"
     "${CMAKE_SOURCE_DIR}/lib/util/source/anki/clad/"
     "${CMAKE_SOURCE_DIR}/robot/clad/src/"
+    "${CMAKE_SOURCE_DIR}/EXTERNALS/victor-audio-assets/"
     "${CMAKE_SOURCE_DIR}/coretech/vision/clad_src/"
     "${CMAKE_SOURCE_DIR}/coretech/common/clad_src/"
 )

@@ -27,6 +27,7 @@ function(generate_clad)
             ${CMAKE_SOURCE_DIR}/coretech/vision/clad_src/*.clad
             ${CMAKE_SOURCE_DIR}/lib/util/source/anki/clad/*.clad
             ${CMAKE_SOURCE_DIR}/robot/clad/*.clad
+            ${CMAKE_SOURCE_DIR}/EXTERNALS/victor-audio-assets/clad/*.clad
             ${CMAKE_SOURCE_DIR}/victor-clad/clad/*.clad
         )
         file(GLOB CLAD_TOOL_DEPS CONFIGURE_DEPENDS

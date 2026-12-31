@@ -47,7 +47,6 @@ void AudioCallbackContext::HandleCallback( const AudioCallbackInfo& callbackInfo
     }
   }
 
-  // FIXME: Waiting to hear back from WWise if Callback error will also call completed event
   if ( (AudioCallbackType::Complete == callbackInfo.callbackType ||
         AudioCallbackType::Error == callbackInfo.callbackType )
        && nullptr != _destroyCallbackFunc ) {

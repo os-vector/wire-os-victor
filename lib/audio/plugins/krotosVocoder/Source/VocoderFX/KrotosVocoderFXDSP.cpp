@@ -1,7 +1,5 @@
 #include "KrotosVocoderFXDSP.h"
-#include <AK/Tools/Common/AkPlatformFuncs.h>
-#include <AK/SoundEngine/Common/AkSimd.h>
-#include <AK/Plugin/PluginServices/AkVectorValueRamp.h>
+#include "krotosTypes.h"
 #include <math.h>
 
 #include "KrotosVectorOperations.h"
@@ -151,7 +149,7 @@ void CKrotosVocoderFXDSP::Process( AkAudioBuffer* io_pBuffer, KrotosVocoderFXPar
 	float gain = 1.0f / static_cast<float>(uNumChannels);
 	applyGain(buffer, gain);
 
-	//copy back to the wwisebuffer
+	//copy back to the output buffer
 	FloatVectorOperations::copy(channelFrames[0], buffer.data(), uNumFrames);
 	if (uNumChannels >= 2)
 	{

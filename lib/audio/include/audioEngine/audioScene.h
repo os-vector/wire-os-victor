@@ -30,8 +30,6 @@ struct AudioSceneParameter;
 
 // Define Types
 using AudioEventList = std::vector<AudioSceneEvent>;
-using AudioBankList = std::vector<std::string>;
-using AudioZipFileList = std::vector<std::string>;
 using AudioGameSyncGroupList = std::vector<AudioSceneStateGroup>;
 using AudioGroupStateList = std::vector<std::string>;
 using AudioParameterList = std::vector<AudioSceneParameter>;
@@ -43,21 +41,12 @@ struct AUDIOENGINE_EXPORT AudioScene
   // Name of the Audio Scene
   std::string SceneName;
   // Events that will be prepared when the AudioScene is loaded.
-  // Event meta data Bank must be already loaded or added to the bank list for this scene.
   std::vector<AudioSceneEvent> Events;
-  // Banks that will be loaded when the Audio Scene is load.
-  // The Banks are defined by their name "BankName"
-  AudioBankList Banks;
-  // Zip files will be added to project asset search paths
-  AudioZipFileList ZipFiles;
-  
 
   AudioScene() {};
 
   AudioScene( const std::string& sceneName,
-              const AudioEventList& events,
-              const AudioBankList& banks,
-              const AudioZipFileList& zipFiles = {} );
+              const AudioEventList& events );
   
   AudioScene( const Json::Value& sceneJson );
 
@@ -75,7 +64,7 @@ struct AUDIOENGINE_EXPORT AudioScene
 // TODO: Consider renaming to AudioSceneAction
 struct AUDIOENGINE_EXPORT AudioSceneEvent
 {
-  // Event Name - Must match event title in Wwise
+  // Event Name - Must match event name in the sound bank
   std::string EventName;
   // List of Switch Group States
   AudioGameSyncGroupList SwitchStates;
@@ -104,9 +93,9 @@ struct AUDIOENGINE_EXPORT AudioSceneEvent
 // loaded when the AudioScene is loaded.
 struct AUDIOENGINE_EXPORT AudioSceneStateGroup
 {
-  // State Group Name - Must match group title in Wwise
+  // State Group Name - Must match group name in the sound bank
   std::string StateGroupName;
-  // List of States to be loaded with the AudioScene Load - Must match state title in Wwise
+  // List of States to be loaded with the AudioScene Load - Must match state name in the sound bank
   AudioGroupStateList GroupStates;
 
   AudioSceneStateGroup() {};
@@ -121,9 +110,9 @@ struct AUDIOENGINE_EXPORT AudioSceneStateGroup
 // AudioSceneParameter describes a RTPC (Real Time Parameter Control).
 struct AUDIOENGINE_EXPORT AudioSceneParameter
 {
-  // Parameter Name - Must match title in Wwise
+  // Parameter Name - Must match parameter name in the sound bank
   std::string ParameterName;
-  // Parameter Value - Must be valid value in Wwise
+  // Parameter Value - Must be valid value for the parameter
   float ParameterValue = 0.0f;
   // TODO: Add GameObject, Rate of Change & Curve type
   

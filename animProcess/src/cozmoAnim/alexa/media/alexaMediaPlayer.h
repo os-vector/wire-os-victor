@@ -229,9 +229,9 @@ private:
   MediaInfo _mediaInfo;
   
   
-  // A baked in wwise event that should play once state is ClipPlayable
+  // A baked in audio event that should play once state is ClipPlayable
   AudioEngine::AudioEventId _playableClip;
-  // Time the baked-in wwise event started
+  // Time the baked-in audio event started
   float _clipStartTime_ms = -1.0f;
 
   // An internal executor that performs execution of callable objects passed to it sequentially but asynchronously.

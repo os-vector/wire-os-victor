@@ -31,45 +31,15 @@ class AudioEngineController;
 
 namespace PlugIns {
 class AkAlsaSinkPlugIn;
-class HijackAudioPlugIn;
 class StreamingWavePortalPlugIn;
-class WavePortalPlugIn;
 
 
 class AUDIOENGINE_EXPORT AnkiPluginInterface : private Anki::Util::noncopyable {
   
 public:
-  // WavePortal Interface
-  // TODO: At some point there will be more then 1 instance of the WavePortal Plug-in they will be tracked by their Id
   AnkiPluginInterface();
   
   ~AnkiPluginInterface();
-
-  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  // Wave Portal Plugin -- DEPRECATED -- Use StreamingWavePortal
-  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  bool SetupWavePortalPlugIn();
-  
-  WavePortalPlugIn* const GetWavePortalPlugIn() const { return _wavePortalPlugIn.get(); }
-  
-  // Give Audio Data ownership to plugin for playback
-  void GiveWavePortalAudioDataOwnership(const StandardWaveDataContainer* audioData);
-  
-  // Clear the Audio Data from the plugin
-  // Note: This is used to release audio data that is not going to be used
-  void ClearWavePortalAudioData();
-  
-  // Check if the plugin has Audio Data
-  bool WavePortalHasAudioDataInfo() const;
-  
-  // Check if plugin is in uses
-  bool WavePortalIsActive() const;
-  
-  // Set plugin life cycle callback functions
-  // Note: If the plugin is compiled out the callback functions will not be called
-  using PluginCallbackFunc = std::function<void( const AnkiPluginInterface* pluginInstance )>;
-  void SetWavePortalInitCallback( PluginCallbackFunc callback );
-  void SetWavePortalTerminateCallback( PluginCallbackFunc callback );
 
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   // Streaming Wave Portal Plugin
@@ -79,13 +49,6 @@ public:
   
   StreamingWavePortalPlugIn* const GetStreamingWavePortalPlugIn() const { return _streamingWavePortalPlugIn.get(); }
   
-  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  // Hijack Audio Plugin
-  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  bool SetupHijackAudioPlugInAndRobotAudioBuffers( uint32_t resampleRate, uint16_t samplesPerFrame );
-  
-  HijackAudioPlugIn* const GetHijackAudioPlugIn() const { return _hijackAudioPlugIn.get(); }
-
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   // AK ALSA Sink Plugin
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -108,14 +71,7 @@ private:
   
   // Custom Plugins Instance
   std::unique_ptr<AkAlsaSinkPlugIn>           _akAlsaSinkPlugIn;
-  std::unique_ptr<HijackAudioPlugIn>          _hijackAudioPlugIn;
-  std::unique_ptr<WavePortalPlugIn>           _wavePortalPlugIn;
   std::unique_ptr<StreamingWavePortalPlugIn>  _streamingWavePortalPlugIn;
-  
-  // WavePortal
-  PluginCallbackFunc    _wavePortalInitFunc   = nullptr;    // Callback when the plugin's init method is completed
-  PluginCallbackFunc    _wavePortalTermFunc   = nullptr;    // Callback when plugin is going to be destroyed
-  
 };
 
 } // PlugIns

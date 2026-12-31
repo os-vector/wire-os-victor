@@ -36,7 +36,7 @@ enum int_32 RobotActionType {
     BACKUP_ONTO_CHARGER,
     CALIBRATE_MOTORS,
     CLIFF_ALIGN_TO_WHITE,
-    DEVICE_AUDIO,              // This calls audio from WWise
+    DEVICE_AUDIO,              // This calls audio from the sound engine
     DISPLAY_FACE_IMAGE,
     DISPLAY_PROCEDURAL_FACE,
     DRIVE_STRAIGHT,

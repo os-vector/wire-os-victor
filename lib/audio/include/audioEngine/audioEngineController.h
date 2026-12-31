@@ -25,6 +25,7 @@
 #include <functional>
 #include <string>
 #include <unordered_map>
+#include <vector>
 #include <memory>
 #include <mutex>
 
@@ -33,7 +34,7 @@ namespace Anki {
 namespace AudioEngine {
 
 class MusicConductor;
-class WwiseComponent;
+class SoundEngineComponent;
 struct MusicConductorConfig;
 struct AudioScene;
 namespace PlugIns {
@@ -77,12 +78,6 @@ public:
 
   // Save session audio output to a file
   bool WriteAudioOutputCapture( bool write, const std::string& fileName = ""  );
-
-  // Add zip files to file locations
-  void AddZipFiles( const std::vector<std::string>& pathsToZipFiles );
-
-  // Check if a file exist in all file locations
-  bool CheckFileExists( const std::string& fileName );
 
   // Register/Unregister for Audio Engine Global callbacks
   // Note: Callbacks are called on the Audio Engine's thread, any work done will block that thread
@@ -209,12 +204,6 @@ public:
 
   // TODO: Change Scenes - Add/Remove Scenes with diff
 
-  // Load/Unload Soundbank
-  bool LoadSoundbank( const std::string& bankName );
-  bool UnloadSoundbank( const std::string& bankName );
-
-  const AudioNameList& GetLoadedBankNames() const { return _loadedBankNames; }
-
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   // Private functions
 private:
@@ -233,7 +222,7 @@ private:
   // Audio engine may make callbacks into our plugins, so the audio engine
   // component must be shut down before plugins are destroyed.
   std::unique_ptr< PlugIns::AnkiPluginInterface > _pluginInterface;
-  std::unique_ptr< WwiseComponent > _engineComponent;
+  std::unique_ptr< SoundEngineComponent > _engineComponent;
   std::unique_ptr< MusicConductor > _musicConductor;
 
   // Track Registered Game Objects
@@ -250,7 +239,6 @@ private:
   // Loaded Audio Scenes
   std::unordered_map< std::string, AudioScene > _audioScenes;
 
-  AudioNameList _loadedBankNames;
   AudioNameList _activeSceneNames;
 
 };

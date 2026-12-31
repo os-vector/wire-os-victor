@@ -15,7 +15,7 @@ Author:  KrotosMacMini
 
 #include <cstring>
 #include <memory>
-#include <AK/SoundEngine/Common/IAkPluginMemAlloc.h>
+#include "krotosTypes.h"
 
 /** Ring buffer helper class
  */

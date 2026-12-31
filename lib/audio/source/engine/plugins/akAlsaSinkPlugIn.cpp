@@ -13,9 +13,7 @@
 
 #include "audioEngine/plugins/akAlsaSinkPlugIn.h"
 
-#if defined VICOS && not defined EXCLUDE_ANKI_AUDIO_LIBS
-#include "AkAlsaSink.h"
-#endif
+#include "engine/sound/soundEngineComponent.h"
 #include "audioEngine/audioEngineConfigDefines.h"
 
 #include "util/logging/logging.h"
@@ -39,29 +37,17 @@ AkAlsaSinkPlugIn::~AkAlsaSinkPlugIn()
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 bool AkAlsaSinkPlugIn::RegisterPlugIn()
 {
-  bool success = false;
-#if defined VICOS && not defined EXCLUDE_ANKI_AUDIO_LIBS
-  AkAlsaSink::PostCreateAlsaFunc = [this](AkAlsaSink* plugin)
-    {
-      _pluginInstance = plugin;
-      // Set affinity after constructor before Init() methd
-      if ( _audioThreadAffinityMask != SetupConfig::ThreadProperties::kInvalidAffinityMask ) {
-        _pluginInstance->m_uCpuMask = _audioThreadAffinityMask;
-      }
-      _pluginInstance->m_writeBufferToAlsaCallback = _writeToAlsaCallback;
-    };
-  success = true;
-#endif
-  return success;
+  return true;
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 bool AkAlsaSinkPlugIn::IsUsingSpeaker() const
 {
   bool usingSpeaker = false;
-#if defined VICOS && not defined EXCLUDE_ANKI_AUDIO_LIBS
-  usingSpeaker = (_pluginInstance != nullptr) && _pluginInstance->IsUsingSpeaker();
-#endif
+  const auto* engine = SoundEngineComponent::GetInstance();
+  if (engine != nullptr) {
+    usingSpeaker = engine->GetSpeaker().IsUsingSpeaker();
+  }
   return usingSpeaker;
 }
   
@@ -69,11 +55,10 @@ bool AkAlsaSinkPlugIn::IsUsingSpeaker() const
 uint32_t AkAlsaSinkPlugIn::GetSpeakerLatency_ms() const
 {
   uint32_t latency = 0;
-#if defined VICOS && not defined EXCLUDE_ANKI_AUDIO_LIBS
-  if (_pluginInstance != nullptr) {
-    latency = _pluginInstance->GetSpeakerLatency_ms();
+  const auto* engine = SoundEngineComponent::GetInstance();
+  if (engine != nullptr) {
+    latency = engine->GetSpeaker().GetLatency_ms();
   }
-#endif
   return latency;
 }
 
@@ -81,11 +66,10 @@ uint32_t AkAlsaSinkPlugIn::GetSpeakerLatency_ms() const
 uint64_t AkAlsaSinkPlugIn::GetLastAudibleSpeakerTime_ms() const
 {
   uint64_t time_ms = 0;
-#if defined VICOS && not defined EXCLUDE_ANKI_AUDIO_LIBS
-  if (_pluginInstance != nullptr) {
-    time_ms = _pluginInstance->GetLastAudibleSpeakerTime_ms();
+  const auto* engine = SoundEngineComponent::GetInstance();
+  if (engine != nullptr) {
+    time_ms = engine->GetSpeaker().GetLastAudibleTime_ms();
   }
-#endif
   return time_ms;
 }
   
@@ -93,36 +77,23 @@ uint64_t AkAlsaSinkPlugIn::GetLastAudibleSpeakerTime_ms() const
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 uint32_t AkAlsaSinkPlugIn::GetSampleRate() const
 {
-  uint32_t sampleRate = 0;
-#if defined VICOS && not defined EXCLUDE_ANKI_AUDIO_LIBS
-  if (_pluginInstance != nullptr) {
-    sampleRate = _pluginInstance->m_uSampleRate;
-  }
-#endif
-  return sampleRate;
+  return AkAlsaSinkPluginTypes::kAkAlsaSinkSampleRate;
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 uint8_t  AkAlsaSinkPlugIn::GetNumberOfChannels() const
 {
-  uint8_t count = 0;
-#if defined VICOS && not defined EXCLUDE_ANKI_AUDIO_LIBS
-  if (_pluginInstance != nullptr) {
-    count = _pluginInstance->m_uOutNumChannels;
-  }
-#endif
-  return count;
+  return AkAlsaSinkPluginTypes::kAkAlsaSinkChannelCount;
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
   void AkAlsaSinkPlugIn::SetPlaybackBufferCallback(const AkAlsaSinkPluginTypes::WriteBufferToAlsaCallbackFunc callback)
 {
   _writeToAlsaCallback = callback;
-#if defined VICOS && not defined EXCLUDE_ANKI_AUDIO_LIBS
-  if (_pluginInstance != nullptr) {
-    _pluginInstance->m_writeBufferToAlsaCallback = _writeToAlsaCallback;
+  auto* engine = SoundEngineComponent::GetInstance();
+  if (engine != nullptr) {
+    engine->GetSpeaker().SetPlaybackCallback( callback );
   }
-#endif
 }
 
 

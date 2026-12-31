@@ -170,7 +170,7 @@ bool SdkAudioComponent::PrepareAudioEngine(const RobotInterface::ExternalAudioPr
     return false;
   }
 
-  // new waveData instance to hold data passed to wwise
+  // new waveData instance to hold data passed to the sound engine
   _waveData = AudioEngine::PlugIns::StreamingWavePortalPlugIn::CreateDataInstance();
 
   // Clear previously loaded data, setup plugin

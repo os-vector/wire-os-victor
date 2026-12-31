@@ -162,8 +162,7 @@ add_subdirectory("victor-clad") # includes clad via message-buffers
 # Current DEFAULT (android or mac platforms)
 set(CLEAN_CLAD_TARGETS TRUE)
 
-include(audio) # See ./cmake/audio.cmake for definitions and lib
-include(wwise) # for Wwise targets
+import(audio "lib/audio")
 include(protobuf) # for protobuf target
 include(breakpad) # for breakpad targets
 include(avs-device-sdk)

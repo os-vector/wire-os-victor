@@ -19,7 +19,6 @@
 #include "cozmoAnim/animContext.h"
 #include "coretech/common/engine/utils/data/dataPlatform.h"
 #include "audioEngine/audioScene.h"
-#include "audioEngine/soundbankLoader.h"
 #include "clad/audio/audioEventTypes.h"
 #include "clad/audio/audioGameObjectTypes.h"
 #include "json/json.h"
@@ -46,8 +45,6 @@
 
 #define USE_AUDIO_ENGINE 1
 #include "audioEngine/plugins/ankiPluginInterface.h"
-#include "audioEngine/plugins/hijackAudioPlugIn.h"
-#include "audioEngine/plugins/wavePortalPlugIn.h"
 #else
 // If we're excluding the audio libs, don't link any of the audio engine
 #define USE_AUDIO_ENGINE 0
@@ -269,60 +266,16 @@ CozmoAudioController::CozmoAudioController( const Anim::AnimContext* context )
       PRINT_NAMED_ERROR("CozmoAudioController.CozmoAudioController", "Audio Assets do NOT exist - Ignore if Unit Test");
       return;
     }
-    // Create sound bank loader
-    _soundbankLoader.reset(new SoundbankLoader(*this, assetPath));
 
     // Config Engine
     // Read/Write Asset path
     config.assetFilePath = assetPath;
     config.writeFilePath = sWritePath;
 
-    // Cozmo uses default audio locale regardless of current context.
-    // Locale-specific adjustments are made by setting GameState::External_Language
-    // below.
-    config.audioLocale = AudioLocaleType::EnglishUS;
-
-    // Engine Memory
-#if defined(ANKI_PLATFORM_OSX)
-    // Webots play room
-    config.defaultMemoryPoolSize      = ( 8 * 1024 * 1024 );  //  8 MB
-    config.defaultLEMemoryPoolSize    = ( 16 * 1024 * 1024 ); // 16 MB
-    config.ioMemorySize               = ( 4 * 1024 * 1024 );  //  4 MB
-#else
-    // Other Platforms
-    config.defaultMemoryPoolSize      = ( 3 * 1024 * 1024 );  //  3 MB
-    config.defaultLEMemoryPoolSize    = ( 6 * 1024 * 1024 );  //  6 MB
-    config.ioMemorySize               = ( 2 * 1024 * 1024 );  //  2 MB
-
 #if defined(ANKI_PLATFORM_VICOS)
-    // Robot
-    // Disk Read
-    config.ioMemoryGranularitySize    = ( 32 * 1024 );        // 32 KB
-    config.defaultPlaybackLookAhead   = 2;
     // Threading | Lower Engein
     config.threadLowEngine.SetAffinityMaskCpuId( 2 );
-    // Scheduler
-    // Allow to run on all cores except the core that Lower Engine runs on
-    config.threadScheduler.SetAffinityMaskCpuId( 0 );
-    config.threadScheduler.SetAffinityMaskCpuId( 1 );
-    config.threadScheduler.SetAffinityMaskCpuId( 3 );
-    // Bank Manager
-    // Allow to run on all cores except the core that Lower Engine runs on
-    config.threadBankManager.SetAffinityMaskCpuId( 0 );
-    config.threadBankManager.SetAffinityMaskCpuId( 1 );
-    config.threadBankManager.SetAffinityMaskCpuId( 3 );
-
 #endif // defined(ANKI_PLATFORM_VICOS)
-#endif // defined(ANKI_PLATFORM_OSX)
-
-    // Performance
-    config.sampleRate         = 32000;
-    config.bufferSize         = 1024;
-    config.defaultMaxNumPools = 30;
-    // Systems
-    config.enableGameSyncPreparation  = false;
-    config.enableStreamCache          = true;
-    config.enableMusicEngine          = false; // Not using music system
 
     // Start your Engines!!!
     InitializeAudioEngine( config );
@@ -361,15 +314,6 @@ CozmoAudioController::CozmoAudioController( const Anim::AnimContext* context )
 #endif
 
     GetPluginInterface()->SetupStreamingWavePortalPlugIn();
-
-    // TBD VIC-5253: Retire non-streaming WavePortal after switch to streaming
-    GetPluginInterface()->SetupWavePortalPlugIn();
-
-    // Load audio sound bank metadata
-    // NOTE: This will slightly change when we implement RAMS
-    if ( _soundbankLoader.get() != nullptr ) {
-      _soundbankLoader->LoadDefaultSoundbanks();
-    }
 
     // Use Console vars to control profiling settings
     if ( Console::kWriteAudioProfilerCapture ) {

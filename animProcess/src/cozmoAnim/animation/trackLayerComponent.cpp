@@ -37,9 +37,7 @@ bool kGenerateGlitchAudio = false;
 
 // Audio latency offset
 #if defined(ANKI_PLATFORM_VICOS)
-// MATH: (BufferSize / SampleRate) * NumberOfBuffers ==> 1024/48000*4 = 0.0853333 sec => 85 ms
-// After doing slow motion recordings we found that there was an additional 115 ms of latency ==> total latency = 200 ms
-CONSOLE_VAR_RANGED(u32, kAudioAnimationOffset_ms, "Audio.AnimationStreamer", 200, 0, 300);
+CONSOLE_VAR_RANGED(u32, kAudioAnimationOffset_ms, "Audio.AnimationStreamer", 56, 0, 300);
 #else
 #define kAudioAnimationOffset_ms 0
 #endif
