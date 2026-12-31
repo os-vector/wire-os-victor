@@ -8,7 +8,6 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"runtime"
 	"runtime/debug"
 	"strings"
 	"time"
@@ -212,7 +211,7 @@ func mainGateway() {
 	extint.RegisterExternalInterfaceServer(grpcServer, newServer())
 	ctx := context.Background()
 
-	if runtime.GOOS == "darwin" {
+	if !hasSwitchboard {
 		robotHostname = "Vector-Local"
 	} else {
 		robotHostname, err = os.Hostname()
