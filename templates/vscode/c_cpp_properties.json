@@ -1,6 +1,5 @@
 {
     "env": {
-        "WWISE": "${env:HOME}/.anki/wwise/versions/2017.2.7_a",
         "VICOS_SDK": "${env:HOME}/.anki/vicos-sdk/dist/1.1.0-r04"
     },
     "configurations": [
@@ -29,8 +28,7 @@
                 "${workspaceFolder}/3rd/opencv/modules/imgproc/include",
                 "${workspaceFolder}/3rd/opencv/modules/highgui/include",
                 "${workspaceFolder}/3rd/opencv/modules/imgcodecs/include",
-                "${workspaceFolder}/3rd/opencv/modules/videoio/include",
-                "${WWISE}/include"
+                "${workspaceFolder}/3rd/opencv/modules/videoio/include"
             ],
             "macFrameworkPath": [
                 "${workspaceFolder}/lib/util/libs/framework"
@@ -78,7 +76,6 @@
                 "${workspaceFolder}/3rd/opencv/modules/highgui/include",
                 "${workspaceFolder}/3rd/opencv/modules/imgcodecs/include",
                 "${workspaceFolder}/3rd/opencv/modules/videoio/include",
-                "${WWISE}/include",
                 "${VICOS_SDK}/prebuilt/include",
                 "${VICOS_SDK}/prebuilt/include/clang/AST",
                 "${VICOS_SDK}/sysroot/usr/include",

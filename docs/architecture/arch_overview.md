@@ -78,7 +78,7 @@ The animation process is also responsible for
   * In order to minimize the transfer overhead of a significant amount of data, this data is processed here because it's the lowest level process that has sufficient tic time to do it
 * Playing all audio
   * whether triggered by an animation keyframe or a message (e.g. Text-to-Speech) from engine
-  * Uses Wwise audio system
+  * Uses our own sound engine (`lib/audio/source/engine/sound`), with sounds from `EXTERNALS/victor-audio-assets`
 * Face display
   * Animation keyframes
   * Arbitrary images sent from engine or internal debug menu system
