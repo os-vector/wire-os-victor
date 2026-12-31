@@ -44,6 +44,8 @@ else
         echo "Reusing $CURRENT_BUILDER"
     fi
     docker run --rm -it \
+    -e ANKI_BUILD_VERSION \
+    -e ANKI_BUILD_TAG \
     -v $(pwd)/anki-deps:/home/$USER/.anki \
     -v $(pwd):$(pwd) \
     -v $(pwd)/build/cache/ccache:/home/$USER/.ccache \
