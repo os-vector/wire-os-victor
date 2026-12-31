@@ -20,6 +20,7 @@
 #include "audioEngine/audioTools/standardWaveDataContainer.h"
 #include "audioEngine/audioTypeTranslator.h"
 #include "audioEngine/plugins/ankiPluginInterface.h"
+#include "audioEngine/plugins/streamingWavePortalPlugIn.h"
 
 #include "util/fileUtils/fileUtils.h"
 #include "util/logging/logging.h"
@@ -39,6 +40,7 @@ using namespace AudioEngine;
 
 namespace {
   const char* kThreadName                 = "MicPlayback";
+  constexpr PlugIns::StreamingWavePortalPlugIn::PluginId_t kPluginId = 0;
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -151,20 +153,19 @@ void AudioPlaybackSystem::BeginAudioPlayback()
   DEV_ASSERT_MSG( nullptr != data, "AudioPlaybackSystem", "Data was not properly loaded" );
 
   CozmoAudioController* audioController = _animContext->GetAudioController();
-  PlugIns::AnkiPluginInterface* const plugin = audioController->GetPluginInterface();
-  DEV_ASSERT_MSG( nullptr != plugin, "AudioPlaybackSystem", "Invalid Plugin Interface" );
+  PlugIns::StreamingWavePortalPlugIn* const plugin = audioController->GetPluginInterface()->GetStreamingWavePortalPlugIn();
+  DEV_ASSERT_MSG( nullptr != plugin, "AudioPlaybackSystem", "Invalid Plugin" );
 
   // clear out any old audio data
-  if ( plugin->WavePortalHasAudioDataInfo() )
-  {
-    plugin->ClearWavePortalAudioData();
-  }
+  plugin->ClearAudioData( kPluginId );
 
   // give our audio data over to the plugin and release our memory to it
-  plugin->GiveWavePortalAudioDataOwnership( data );
-  data->ReleaseAudioDataOwnership();
+  const auto waveData = PlugIns::StreamingWavePortalPlugIn::CreateDataInstance();
+  waveData->AppendStandardWaveData( std::move( *data ) );
+  waveData->DoneProducingData();
+  plugin->AddDataInstance( waveData, kPluginId );
 
-  DEV_ASSERT_MSG( plugin->WavePortalHasAudioDataInfo(), "AudioPlaybackSystem", "Data NOT transferred to audio plugin" );
+  DEV_ASSERT_MSG( plugin->HasAudioDataInfo( kPluginId ), "AudioPlaybackSystem", "Data NOT transferred to audio plugin" );
 
   OnAudioPlaybackBegin();
 
