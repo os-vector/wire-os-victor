@@ -18,6 +18,12 @@
       "cooldown_s": 15.0
     },
     {
+      // plays snake on his face after a while on the charger. Anything above can interrupt the game.
+      // The cooldown only starts if the game isn't interrupted by one of those
+      "behavior": "BoredSnakeOnCharger",
+      "cooldown_s": 600.0
+    },
+    {
       "behavior": "ReactToMotionOnCharger",
       "cooldown_s": 0.0
     },
@@ -37,6 +43,34 @@
       },
 
       "delegateID": "ReactToMotion"
+    },
+    {
+      "behaviorClass": "DispatcherPassThrough",
+      "behaviorName": "BoredSnakeOnCharger",
+      "delegateID": "SnakeGame",
+
+      // snake turns the body when it changes direction, which could move him off the charging contacts
+      "tracksToLockWhileActivated": ["BODY_TRACK"],
+
+      "wantsToBeActivatedCondition": {
+        "conditionType": "Compound",
+        "and": [
+          {
+            "conditionType": "OnCharger"
+          },
+          {
+            // time since he was put on the charger
+            "conditionType": "BehaviorTimer",
+            "timerName": "ObservingOnCharger",
+            "cooldown_s": 300.0
+          },
+          {
+            // time since the last game stopped, so an interrupted game doesn't restart right away
+            "conditionType": "TimerInRange",
+            "begin_s": 60.0
+          }
+        ]
+      }
     }
   ]
 }
